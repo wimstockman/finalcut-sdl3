@@ -91,18 +91,6 @@ Explore FINAL CUT's text-ui with these examples:
 ![Mandelbrot set](doc/Mandelbrot.png)
 <br />*Mandelbrot set example*<br /><br />
 
-## SDL3 graphical backend
-
-This fork adds an SDL3 output backend. The same widgets can run in a desktop window instead of a terminal, with a TrueType font, themes, and pixel graphics. Existing programs need no code changes:
-
-```sh
-./ui --sdl                         # open the window
-./ui --sdl-theme=motif             # with a theme (motif, gtk, win95, finalcut)
-./ui --sdl --sdl-font-size=18      # font and size of the window
-```
-
-A "≡" button at the top right of the window opens a menu with the themes, the font and size, and Quit. See [the SDL3 backend](doc/sdl3-backend.md) and [the themes](doc/sdl3-themes.md) for details and for building with `--with-sdl3`.
-
 ## FINAL CUT newfont
 
 This project contains [NewFont](final/font/), a graphical text font for X11 and the Linux console:

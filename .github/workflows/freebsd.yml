@@ -1,0 +1,40 @@
+name: "FreeBSD build"
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+  schedule:
+    - cron: '0 7 * * 2'
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        shell: cpa.sh {0}
+
+    steps:
+    - name: Repository checkout
+      uses: actions/checkout@v6
+
+    - name: Test on FreeBSD 13.1 - https://github.com/cross-platform-actions/action
+      uses: cross-platform-actions/action@82668f1fbd89d9c99487604f822cbf6716f124d3  # 1.7.0
+      with:
+        operating_system: freebsd
+        version: '15.0'
+        run: |
+          uname -a
+          freebsd-version
+          whoami
+          pwd
+          sudo env IGNORE_OSVERSION=yes pkg update -f
+          sudo pkg install -y lang/gcc devel/autotools autotools automake autoconf autoconf-archive libtool pkgconf devel/ncurses devel/cppunit cppunit
+          g++ --version
+          autoreconf -v --install --force
+          ./configure --prefix=/usr
+          CPU_COUNT="$( ( ( getconf _NPROCESSORS_ONLN 2>/dev/null || (getconf NPROCESSORS_ONLN 2>/dev/null) ) || nprocx 2>/dev/null ) || echo "1")"
+          JOBS="$(( $((CPU_COUNT / 2)) > 1 ? $((CPU_COUNT / 2)) : 1 ))"
+          make -j$JOBS
+

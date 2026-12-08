@@ -97,13 +97,6 @@ widget_colors_SOURCES = widget-colors.cpp
 windows_SOURCES = windows.cpp
 xpmview_SOURCES = xpmview.cpp
 
-if HAVE_SDL3
-noinst_PROGRAMS += sdl-graphics
-sdl_graphics_SOURCES = sdl-graphics.cpp
-sdl_graphics_CPPFLAGS = $(AM_CPPFLAGS) $(SDL3_CFLAGS)
-sdl_graphics_LDADD = $(SDL3_LIBS)
-endif
-
 endif
 
 clean-local:

@@ -1,0 +1,43 @@
+name: "NetBSD build"
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+  schedule:
+    - cron: '0 7 * * 2'
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        shell: cpa.sh {0}
+
+    steps:
+    - name: Repository checkout
+      uses: actions/checkout@v6
+
+    - name: Test on NetBSD 10.1 - https://github.com/cross-platform-actions/action
+      uses: cross-platform-actions/action@82668f1fbd89d9c99487604f822cbf6716f124d3  # 1.7.9
+      with:
+        operating_system: netbsd
+        version: '10.1'
+        run: |
+          uname -a
+          whoami
+          pwd
+          export PKG_REPOS="http://cdn.NetBSD.org/pub/pkgsrc/packages/NetBSD/$(uname -p)/$(uname -r)/All/"
+          sudo -E pkgin clean
+          sudo -E pkgin update
+          # https://ftp.netbsd.org/pub/pkgsrc/current/pkgsrc/index-all.html
+          sudo -E pkgin -y install gcc14 automake autoconf autoconf-archive libtool pkgconf cppunit
+          export CXX=/usr/pkg/gcc14/bin/g++
+          $CXX --version
+          autoreconf -v --install --force
+          ./configure --prefix=/usr
+          CPU_COUNT="$( ( ( getconf _NPROCESSORS_ONLN 2>/dev/null || (getconf NPROCESSORS_ONLN 2>/dev/null) ) || nprocx 2>/dev/null ) || echo "1")"
+          JOBS="$(( $((CPU_COUNT / 2)) > 1 ? $((CPU_COUNT / 2)) : 1 ))"
+          make -j$JOBS
+

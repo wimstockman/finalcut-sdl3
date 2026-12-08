@@ -29,7 +29,7 @@ fi
 
 AC_CONFIG_HEADERS([config.h])
 AX_PREFIX_CONFIG_H([final/fconfig.h], [F])
-AC_CONFIG_SRCDIR([final/fobject.cpp])
+AC_CONFIG_SRCDIR([final/core/fobject.cpp])
 AC_USE_SYSTEM_EXTENSIONS
 AM_INIT_AUTOMAKE([-Wall -Werror foreign dist-zip])
 m4_ifdef([AM_PROG_AR], [AM_PROG_AR])
@@ -142,29 +142,6 @@ then
                 FINAL_LIBS="$FINAL_LIBS -lgpm"])
 fi
 
-# SDL3 graphical backend (window instead of a terminal)
-AC_ARG_WITH([sdl3],
-            [AS_HELP_STRING([--without-sdl3], [disable the SDL3 graphical backend])],
-            [],
-            [with_sdl3=check])
-have_sdl3=no
-SDL3_PC_REQUIRES=""
-if test "x$with_sdl3" != "xno"
-then
-  PKG_CHECK_MODULES([SDL3],
-                    [sdl3 >= 3.2.0 sdl3-ttf >= 3.2.0],
-                    [have_sdl3=yes
-                     AC_DEFINE([HAVE_SDL3], 1, [Define to 1 if the SDL3 backend is enabled])
-                     FINAL_LIBS="$FINAL_LIBS $SDL3_LIBS"
-                     SDL3_PC_REQUIRES="sdl3 sdl3-ttf"],
-                    [if test "x$with_sdl3" = "xyes"
-                     then
-                       AC_MSG_ERROR([--with-sdl3 was given, but SDL3 or SDL3_ttf was not found])
-                     fi])
-fi
-AM_CONDITIONAL([HAVE_SDL3], [test "x$have_sdl3" = "xyes"])
-AC_SUBST([SDL3_PC_REQUIRES])
-
 # Check for the cmake executable
 AC_ARG_ENABLE([install-cmake-modules],
     AS_HELP_STRING([--disable-install-cmake-modules],
@@ -236,5 +213,3 @@ fi
 AM_CONDITIONAL([COMPILE_EXAMPLES], [test "x$with_unit_test" = xno || test "x$compile_all" = xyes])
 
 AC_OUTPUT
-
-AC_MSG_NOTICE([SDL3 graphical backend: $have_sdl3])

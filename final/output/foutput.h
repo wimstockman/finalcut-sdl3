@@ -37,8 +37,8 @@
 
 #include <memory>
 
-#include "final/fc.h"
-#include "final/ftypes.h"
+#include "final/core/fc.h"
+#include "final/core/ftypes.h"
 #include "final/output/fcolorpalette.h"
 #include "final/vterm/fvterm.h"
 
@@ -96,7 +96,7 @@ class FOutput : public std::enable_shared_from_this<FOutput>
 
     // Predicates
     virtual auto isCursorHideable() const -> bool = 0;
-    virtual auto isMonochron() const -> bool = 0;
+    virtual auto isMonochrome() const -> bool = 0;
     virtual auto isNewFont() const -> bool = 0;
     virtual auto isEncodable (const wchar_t&) const -> bool = 0;
     virtual auto isFlushTimeout() const -> bool = 0;
@@ -106,8 +106,6 @@ class FOutput : public std::enable_shared_from_this<FOutput>
     virtual auto hasHalfBlockCharacter() const -> bool = 0;
     virtual auto hasShadowCharacter() const -> bool = 0;
     virtual auto areMetaAndArrowKeysSupported() const -> bool = 0;
-    virtual auto hasOwnEventSource() const -> bool;
-    virtual auto hasWidgetShadows() const -> bool;
 
     // Methods
     virtual void initTerminal (FVTerm::FTermRegion*) = 0;
@@ -123,7 +121,6 @@ class FOutput : public std::enable_shared_from_this<FOutput>
     virtual auto clearTerminal (wchar_t = L' ') -> bool = 0;
     virtual void flush() = 0;
     virtual void beep() const = 0;
-    virtual auto processEvents (uInt64) -> bool;
 
   private:
     // Accessors
@@ -146,31 +143,6 @@ inline auto FOutput::getClassName() const -> FString
 //----------------------------------------------------------------------
 inline auto FOutput::getFVTerm() const & -> const FVTerm&
 { return fvterm; }
-
-//----------------------------------------------------------------------
-inline auto FOutput::hasOwnEventSource() const -> bool
-{
-  // Returns true if the output backend delivers its own keyboard
-  // and mouse events (e.g. a graphical window) instead of stdin
-  return false;
-}
-
-//----------------------------------------------------------------------
-inline auto FOutput::hasWidgetShadows() const -> bool
-{
-  // Returns false if the output draws its own widget style
-  // without the character-based shadows (e.g. an SDL theme)
-  return true;
-}
-
-//----------------------------------------------------------------------
-inline auto FOutput::processEvents (uInt64) -> bool
-{
-  // Waits up to the given time (in microseconds) for backend events
-  // and feeds them into the keyboard and mouse queues.
-  // Returns true if new input was queued.
-  return false;
-}
 
 //----------------------------------------------------------------------
 template <typename ClassT>

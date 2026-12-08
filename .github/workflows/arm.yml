@@ -1,0 +1,67 @@
+name: "ARM build"
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+  schedule:
+    - cron: '0 7 * * 2'
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    name: Build on ${{ matrix.arch }}
+
+    # Run steps on a matrix of 3 arch/distro combinations
+    strategy:
+      matrix:
+        include:
+          - arch: aarch64
+          - arch: armv7
+          - arch: armv6
+
+    steps:
+    - name: Repository checkout
+      uses: actions/checkout@v6
+
+    - name: Test on ARM architecture - https://github.com/uraimo/run-on-arch-action
+      uses: uraimo/run-on-arch-action@fa1f3e7de95534497266c7265950b5188355fbfb  # v3.2.1
+      id: runcmd
+      with:
+        arch: ${{ matrix.arch }}
+        distro: bookworm
+        githubToken: ${{ github.token }}
+        run: |
+          cat /etc/os-release
+          uname -a
+          whoami
+          tty || echo
+          pwd
+          # Install dependencies via apt-get
+          echo 'debconf debconf/frontend select Noninteractive' | debconf-set-selections
+          apt-get update
+          apt-get -y install \
+            ca-certificates \
+            make \
+            gcc \
+            g++ \
+            gpm \
+            libgpm-dev \
+            libcppunit-dev \
+            libncurses-dev \
+            pkg-config \
+            libtool \
+            automake \
+            autoconf \
+            autoconf-archive
+          # Build
+          g++ --version
+          autoreconf -v --install --force
+          ./configure --prefix=/usr
+          make
+
+    - name: Get the output
+      run: |
+        echo "The uname output was ${{ steps.runcmd.outputs.uname }}"
+

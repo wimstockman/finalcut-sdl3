@@ -9,6 +9,5 @@ Name: finalcut
 Description: FINAL CUT text-based widget library
 Version: @VERSION@
 URL: https://github.com/gansm/finalcut
-Requires.private: @SDL3_PC_REQUIRES@
 Libs: -L${libdir} -lfinal
 Cflags: -I${includedir}

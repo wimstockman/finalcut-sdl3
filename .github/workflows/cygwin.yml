@@ -1,0 +1,52 @@
+name: "Cygwin build"
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+  schedule:
+    - cron: '0 7 * * 2'
+
+jobs:
+  build:
+    runs-on: windows-latest
+    name: Build on ${{ matrix.platform }}
+
+    strategy:
+      matrix:
+        platform: [x86, x86_64]
+
+    steps:
+    - name: Git - auto-converting CRLF line endings into LF
+      run: git config --global core.autocrlf input
+
+    - name: Repository checkout
+      uses: actions/checkout@v6
+
+    - name: Install Cygwin - https://github.com/cygwin/cygwin-install-action
+      uses: cygwin/cygwin-install-action@5a1b0cd107181fa6bb6bf3f90d500f4fb3132f18  # v7
+      with:
+        platform: ${{ matrix.platform }}
+        install-dir: C:\cygwin
+        packages: git grep make libncurses-devel gcc-core gcc-g++ automake autoconf autoconf-archive libtool pkgconf cppunit
+
+    - name: Test on Cygwin environment
+      run: |
+        uname -a
+        whoami
+        pwd
+        cygcheck -c -d  # Show installed Cygwin packages
+        g++ --version
+        cd "$(cygpath -u $WORKSPACE_PATH)"
+        autoreconf --force --install --verbose --warnings=all
+        automake --add-missing --copy
+        ./configure --prefix=/usr
+        CPU_COUNT="$( ( ( getconf _NPROCESSORS_ONLN 2>/dev/null || (getconf NPROCESSORS_ONLN 2>/dev/null) ) || nprocx 2>/dev/null ) || echo "1")"
+        JOBS="$(( $((CPU_COUNT / 2)) > 1 ? $((CPU_COUNT / 2)) : 1 ))"
+        make -j$JOBS
+      shell: C:\cygwin\bin\bash.exe --login '{0}'
+      env:
+        WORKSPACE_PATH: "${{ github.workspace }}"
+        SHELLOPTS: igncr
+

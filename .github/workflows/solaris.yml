@@ -1,0 +1,44 @@
+name: "Solaris build"
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+  schedule:
+    - cron: '0 7 * * 2'
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+    - name: Repository checkout
+      uses: actions/checkout@v6
+
+    - name: Test on Solaris 11.4 - https://github.com/vmactions/solaris-vm
+      uses: vmactions/solaris-vm@1c166978f5a2c1f87f1c9d4d8dd85ae3d1eff6f7  # v1.4.2
+      with:
+        release: "11.4-gcc"
+        prepare: |
+          pkg publisher solaris
+          beadm list
+          pkg info entire
+          pkg list -af entire
+          pkg list -af gcc-7
+          pkg list -af gcc-11
+          pkgutil -y -u
+          pkgutil -y -i automake autoconf autoconf_archive libtool pkgconfig libcppunit1_12_1 libcppunit_dev gsed ggrep
+        mem: 6144
+        run: |
+          uname -a
+          whoami
+          pwd
+          cat /etc/release
+          PATH=/opt/csw/bin:$PATH
+          export PATH
+          c++ --version || true
+          autoreconf -v --install --force
+          ./configure --prefix=/usr
+          gmake V=1 -j$(nproc)
+

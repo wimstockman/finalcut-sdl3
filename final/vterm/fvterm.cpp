@@ -26,9 +26,9 @@
 #include <unordered_set>
 #include <vector>
 
-#include "final/fapplication.h"
-#include "final/fc.h"
-#include "final/ftypes.h"
+#include "final/core/fapplication.h"
+#include "final/core/fc.h"
+#include "final/core/ftypes.h"
 #include "final/output/tty/ftermoutput.h"
 #include "final/util/flog.h"
 #include "final/util/fpoint.h"
@@ -40,10 +40,6 @@
 #include "final/vterm/fvterm.h"
 #include "final/vterm/fvtermcompositor.h"
 #include "final/vterm/fvtermpainter.h"
-
-#if defined(F_HAVE_SDL3)
-  #include "final/output/sdl/fsdloutput.h"
-#endif
 
 namespace finalcut
 {
@@ -796,14 +792,6 @@ inline void clearRegionWithShadow (FTermRegion* region, const FChar& fillchar) n
 //----------------------------------------------------------------------
 FVTerm::FVTerm()
 {
-#if defined(F_HAVE_SDL3)
-  if ( ! isInitialized() && FSdlOutput::isEnabled() )
-  {
-    init<FSdlOutput>();  // Graphical SDL3 window instead of a terminal
-    return;
-  }
-#endif
-
   init<FTermOutput>();
 }
 

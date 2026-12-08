@@ -1,0 +1,74 @@
+name: "Code coverage"
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+  schedule:
+    - cron: '0 7 * * 2'
+
+jobs:
+  analyze:
+    runs-on: ubuntu-latest
+
+    env:
+      COVERALLS_REPO_TOKEN: "${{ secrets.COVERALLS_REPO_TOKEN }}"
+      CODECOV_TOKEN: "${{ secrets.CODECOV_TOKEN }}"
+
+    steps:
+    - name: Repository checkout
+      uses: actions/checkout@v6
+
+    - name: Before_install
+      run: |
+        lsb_release -a
+        uname -a
+        whoami
+        tty || echo
+        pwd
+
+    - name: Install dependencies via apt-get
+      run: |
+        sudo apt-get update
+        sudo apt-get -y install \
+          ca-certificates \
+          lcov \
+          gcc \
+          g++ \
+          gpm \
+          libgpm-dev \
+          libcppunit-dev \
+          autoconf-archive
+
+    - name: Install coveralls-lcov
+      run: sudo gem install coveralls-lcov
+
+    - name: Build with with gcov
+      run: |
+        sudo sysctl -w dev.tty.legacy_tiocsti=1  # Required for Linux 6.2.0 or later
+        echo "/proc/sys/dev/tty/legacy_tiocsti"
+        cat /proc/sys/dev/tty/legacy_tiocsti
+        script -q -e -c './build.sh coverage'
+
+    - name: Generate lcov.info and publish to coveralls.io
+      run: |
+        lcov --compat-libtool --directory . --capture \
+             --ignore-errors gcov,mismatch,inconsistent \
+             --output-file lcov-all.info
+        lcov --remove lcov-all.info '/usr/include/*' './include/*' \
+             --ignore-errors unused,inconsistent \
+             --output-file lcov.info
+        lcov --list lcov.info
+        rm -f lcov-all.info
+        coveralls-lcov --branch=${GITHUB_REF##*/} --repo-token "$COVERALLS_REPO_TOKEN" lcov.info
+
+    - name: Codecov
+      run: |
+        ./.github/scripts/get_code_cov.sh
+        curl -Os https://uploader.codecov.io/latest/linux/codecov
+        curl -Os https://uploader.codecov.io/latest/linux/codecov.SHA256SUM
+        shasum -a 256 -c codecov.SHA256SUM
+        chmod +x codecov
+        ./codecov -t "$CODECOV_TOKEN"
+

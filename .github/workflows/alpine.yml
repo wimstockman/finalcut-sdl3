@@ -1,0 +1,52 @@
+name: "Alpine Linux build"
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+  schedule:
+    - cron: '0 7 * * 2'
+
+jobs:
+  build:
+    runs-on: 'ubuntu-24.04'
+    steps:
+    - name: Repository checkout
+      uses: actions/checkout@v6
+
+    - name: Install latest Alpine Linux - https://github.com/jirutka/setup-alpine
+      uses: jirutka/setup-alpine@ae3b3ddba35054804fc4a3507b519fa7e8152050  # v1.4.1
+      with:
+        arch: x86_64
+        branch: latest-stable
+        packages: >
+          gcc
+          g++
+          make
+          automake
+          autoconf
+          autoconf-archive
+          libtool
+          pkgconf
+          gpm
+          gpm-dev
+          linux-headers
+          ncurses-dev
+          ncurses-terminfo
+          cppunit
+
+    - name: Test on Alpine Linux environment
+      run: |
+        uname -a
+        whoami
+        pwd
+        g++ --version
+        autoreconf --force --install --verbose --warnings=all
+        automake --add-missing --copy
+        ./configure --prefix=/usr
+        CPU_COUNT="$( ( ( getconf _NPROCESSORS_ONLN 2>/dev/null || (getconf NPROCESSORS_ONLN 2>/dev/null) ) || nprocx 2>/dev/null ) || echo "1")"
+        JOBS="$(( $((CPU_COUNT / 2)) > 1 ? $((CPU_COUNT / 2)) : 1 ))"
+        make -j$JOBS
+      shell: alpine.sh {0}
+
