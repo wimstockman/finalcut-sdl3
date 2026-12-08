@@ -110,6 +110,14 @@ libfinal_la_SOURCES = \
 	widget/ftooltip.cpp \
 	widget/fwindow.cpp
 
+if HAVE_SDL3
+libfinal_la_SOURCES += \
+	output/sdl/fsdlcanvas.cpp \
+	output/sdl/fsdloutput.cpp \
+	output/sdl/fsdltheme.cpp
+AM_CPPFLAGS += $(SDL3_CFLAGS) -DFINALCUT_THEME_DIR=\"$(datadir)/finalcut/themes\"
+endif
+
 libfinal_la_LDFLAGS = -no-undefined -version-info @SO_VERSION@
 
 finalcutincludedir = $(includedir)/final
@@ -120,6 +128,7 @@ finalcutinputincludedir = $(includedir)/final/input
 finalcutmenuincludedir = $(includedir)/final/menu
 finalcutoutputincludedir = $(includedir)/final/output
 finalcutoutputttyincludedir = $(includedir)/final/output/tty
+finalcutoutputsdlincludedir = $(includedir)/final/output/sdl
 finalcututilincludedir = $(includedir)/final/util
 finalcutvtermincludedir = $(includedir)/final/vterm
 finalcutwidgetincludedir = $(includedir)/final/widget
@@ -172,6 +181,14 @@ finalcutmenuinclude_HEADERS = \
 finalcutoutputinclude_HEADERS = \
 	output/fcolorpalette.h \
 	output/foutput.h
+
+if HAVE_SDL3
+finalcutoutputsdlinclude_HEADERS = \
+	output/sdl/fsdlboxdrawing.h \
+	output/sdl/fsdlcanvas.h \
+	output/sdl/fsdloutput.h \
+	output/sdl/fsdltheme.h
+endif
 
 finalcutoutputttyinclude_HEADERS = \
 	output/tty/fcharmap.h \
@@ -246,7 +263,7 @@ finalcutinclude_HEADERS = \
 
 clean-local:
 	-find . \( -name "*.gcda" -o -name "*.gcno" -o -name "*.gcov" \) -delete
-	-rm -rf .deps core/.deps dialog/.deps input/.deps menu/.deps output/.deps output/tty/.deps util/.deps vterm/.deps widget/.deps
+	-rm -rf .deps core/.deps dialog/.deps input/.deps menu/.deps output/.deps output/sdl/.deps output/tty/.deps util/.deps vterm/.deps widget/.deps
 
 uninstall-hook:
 	if test -d ${finalcutcoreincludedir}; then rmdir ${finalcutcoreincludedir}; fi
@@ -255,6 +272,7 @@ uninstall-hook:
 	if test -d ${finalcutinputincludedir}; then rmdir ${finalcutinputincludedir}; fi
 	if test -d ${finalcutmenuincludedir}; then rmdir ${finalcutmenuincludedir}; fi
 	if test -d ${finalcutoutputttyincludedir}; then rmdir ${finalcutoutputttyincludedir}; fi
+	if test -d ${finalcutoutputsdlincludedir}; then rmdir ${finalcutoutputsdlincludedir}; fi
 	if test -d ${finalcutoutputincludedir}; then rmdir ${finalcutoutputincludedir}; fi
 	if test -d ${finalcututilincludedir}; then rmdir ${finalcututilincludedir}; fi
 	if test -d ${finalcutvtermincludedir}; then rmdir ${finalcutvtermincludedir}; fi

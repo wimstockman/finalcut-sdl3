@@ -65,6 +65,15 @@ if INSTALL_CMAKE_MODULES
   dist_cmakemodules_DATA = Findfinalcut.cmake
 endif
 
+if HAVE_SDL3
+  themesdir = $(datadir)/finalcut/themes
+  dist_themes_DATA = \
+	themes/finalcut.ini \
+	themes/gtk.ini \
+	themes/motif.ini \
+	themes/win95.ini
+endif
+
 pkgconfigdir = $(libdir)/pkgconfig
 pkgconfig_DATA = finalcut.pc
 

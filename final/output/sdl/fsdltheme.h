@@ -55,8 +55,8 @@
 #include <string>
 #include <vector>
 
-#include "final/fc.h"
-#include "final/fwidgetcolors.h"
+#include "final/core/fc.h"
+#include "final/core/fwidgetcolors.h"
 
 namespace finalcut
 {

@@ -84,16 +84,16 @@ void FButton::setBackgroundColor (FColor color)
 //----------------------------------------------------------------------
 void FButton::setHotkeyForegroundColor (FColor color)
 {
-  // valid colors -1..254
-  if ( color == FColor::Default || (color >> 8) == FColor::Black )
+  // valid colors -1..1023 (256..1023: private colors of an output backend)
+  if ( color == FColor::Default || (color >> 10) == FColor::Black )
     button_hotkey_fg = color;
 }
 
 //----------------------------------------------------------------------
 void FButton::setFocusForegroundColor (FColor color)
 {
-  // valid colors -1..254
-  if ( color == FColor::Default || (color >> 8) == FColor::Black )
+  // valid colors -1..1023 (256..1023: private colors of an output backend)
+  if ( color == FColor::Default || (color >> 10) == FColor::Black )
     button_focus_fg = color;
 
   updateButtonColor();
@@ -102,8 +102,8 @@ void FButton::setFocusForegroundColor (FColor color)
 //----------------------------------------------------------------------
 void FButton::setFocusBackgroundColor (FColor color)
 {
-  // valid colors -1..254
-  if ( color == FColor::Default || (color >> 8) == FColor::Black )
+  // valid colors -1..1023 (256..1023: private colors of an output backend)
+  if ( color == FColor::Default || (color >> 10) == FColor::Black )
     button_focus_bg = color;
 
   updateButtonColor();
@@ -112,8 +112,8 @@ void FButton::setFocusBackgroundColor (FColor color)
 //----------------------------------------------------------------------
 void FButton::setInactiveForegroundColor (FColor color)
 {
-  // valid colors -1..254
-  if ( color == FColor::Default || (color >> 8) == FColor::Black )
+  // valid colors -1..1023 (256..1023: private colors of an output backend)
+  if ( color == FColor::Default || (color >> 10) == FColor::Black )
     button_inactive_fg = color;
 
   updateButtonColor();
@@ -122,8 +122,8 @@ void FButton::setInactiveForegroundColor (FColor color)
 //----------------------------------------------------------------------
 void FButton::setInactiveBackgroundColor (FColor color)
 {
-  // valid colors -1..254
-  if ( color == FColor::Default || (color >> 8) == FColor::Black )
+  // valid colors -1..1023 (256..1023: private colors of an output backend)
+  if ( color == FColor::Default || (color >> 10) == FColor::Black )
     button_inactive_bg = color;
 
   updateButtonColor();

@@ -41,6 +41,10 @@
 #include "final/vterm/fvtermcompositor.h"
 #include "final/vterm/fvtermpainter.h"
 
+#if defined(F_HAVE_SDL3)
+  #include "final/output/sdl/fsdloutput.h"
+#endif
+
 namespace finalcut
 {
 
@@ -792,6 +796,14 @@ inline void clearRegionWithShadow (FTermRegion* region, const FChar& fillchar) n
 //----------------------------------------------------------------------
 FVTerm::FVTerm()
 {
+#if defined(F_HAVE_SDL3)
+  if ( ! isInitialized() && FSdlOutput::isEnabled() )
+  {
+    init<FSdlOutput>();  // Graphical SDL3 window instead of a terminal
+    return;
+  }
+#endif
+
   init<FTermOutput>();
 }
 

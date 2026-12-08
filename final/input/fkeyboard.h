@@ -150,6 +150,7 @@ class FKeyboard final
     void  fetchKeyCode();
     void  escapeKeyHandling();
     void  processQueuedInput();
+    void  injectKey (FKey);
 
   private:
     // Constants

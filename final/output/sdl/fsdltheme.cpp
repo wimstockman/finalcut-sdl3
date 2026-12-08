@@ -28,7 +28,7 @@
 #include <set>
 #include <string>
 
-#include "final/fwidgetcolors.h"
+#include "final/core/fwidgetcolors.h"
 #include "final/output/sdl/fsdltheme.h"
 
 #ifndef FINALCUT_THEME_DIR

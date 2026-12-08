@@ -54,7 +54,7 @@
 
 #include <functional>
 
-#include "final/fwidget.h"
+#include "final/core/fwidget.h"
 
 struct SDL_Renderer;
 

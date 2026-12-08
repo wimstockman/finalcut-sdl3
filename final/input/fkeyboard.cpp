@@ -256,6 +256,20 @@ void FKeyboard::processQueuedInput()
   }
 }
 
+//----------------------------------------------------------------------
+void FKeyboard::injectKey (FKey keycode)
+{
+  // Adds an already decoded key to the input queue
+  // (used by output backends with their own event source)
+
+  if ( keycode == FKey::None || fkey_queue.isFull() )
+    return;
+
+  time_keypressed = FObjectTimer::getCurrentTime();
+  fkey_queue.emplace(keycode);
+}
+
+
 // private methods of FKeyboard
 //----------------------------------------------------------------------
 inline auto FKeyboard::getMouseProtocolKey() const -> FKey

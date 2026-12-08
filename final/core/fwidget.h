@@ -844,16 +844,16 @@ inline auto FWidget::acceptPadding() -> bool
 //----------------------------------------------------------------------
 inline void FWidget::setForegroundColor (FColor color)
 {
-  // valid colors -1..255
-  if ( color == FColor::Default || (color >> 8) == FColor::Black )
+  // valid colors -1..1023 (256..1023: private colors of an output backend)
+  if ( color == FColor::Default || (color >> 10) == FColor::Black )
     foreground_color = color;
 }
 
 //----------------------------------------------------------------------
 inline void FWidget::setBackgroundColor (FColor color)
 {
-  // valid colors -1..255
-  if ( color == FColor::Default || (color >> 8) == FColor::Black )
+  // valid colors -1..1023 (256..1023: private colors of an output backend)
+  if ( color == FColor::Default || (color >> 10) == FColor::Black )
     background_color = color;
 }
 
