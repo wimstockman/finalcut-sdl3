@@ -68,8 +68,15 @@
 #include <final/output/tty/fterm.h>
 #include <final/output/tty/ftermios.h>
 #include <final/output/tty/ftermoutput.h>
+
 #include <final/output/tty/ftermxterminal.h>
 #include <final/output/tty/sgr_optimizer.h>
+
+#if defined(F_HAVE_SDL3)
+  #include <final/output/sdl/fsdlcanvas.h>
+  #include <final/output/sdl/fsdloutput.h>
+#endif
+
 #include <final/util/char_ringbuffer.h>
 #include <final/util/emptyfstring.h>
 #include <final/util/fdata.h>
