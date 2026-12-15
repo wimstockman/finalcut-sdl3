@@ -479,9 +479,9 @@ void FPickEdit::cb_pick()
   const std::string value = dialog->value();
   delete dialog;
 
-  // the popup covered the field: repaint the window it was shown on
-  if (auto* parent = getParentWidget())
-    parent->redraw();
+  // the popup covered the form: repaint the whole window the field is in
+  if (auto* window = FWindow::getWindowWidget(this))
+    window->redraw();
 
   if (accepted)
   {
