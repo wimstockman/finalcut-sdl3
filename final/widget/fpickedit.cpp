@@ -484,6 +484,11 @@ void FPickEdit::cb_pick()
     setText (finalcut::FString{value.c_str()});
     emitCallback ("changed");
   }
+  else
+  { //Cancel or escape in the choices clears the field
+    setText(finalcut::FString{});
+    emitCallback("changed");
+  }
 }
 
 }  // namespace finalcut
