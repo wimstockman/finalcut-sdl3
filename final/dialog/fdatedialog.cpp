@@ -380,11 +380,11 @@ void FDateDialog::createCalendarWidgets()
 
   // Calendar layout: the year above the month, both in the same column
   year_field = std::make_unique<YearField>(this, this);
-  year_field->setGeometry (FPoint{9, YEAR_ROW}, FSize{12, 1});
+  year_field->setGeometry (FPoint{12, YEAR_ROW}, FSize{12, 1});
 
   // Tab goes year, month, day grid, OK, Cancel
   month_field = std::make_unique<MonthChooser>(this, this);
-  month_field->setGeometry (FPoint{9, HEADER_ROW}, FSize{12, 1});
+  month_field->setGeometry (FPoint{12, HEADER_ROW}, FSize{12, 1});
   day_pad = std::make_unique<DayPad>(this, this);
   day_pad->setGeometry (FPoint{GRID_X, BUTTON_ROW - 1}, FSize{1, 1});
 
@@ -425,33 +425,45 @@ void FDateDialog::draw()
 //----------------------------------------------------------------------
 void FDateDialog::YearField::draw()
 {
-  // The year on the left, the spin markers on the right like the month
-  const std::string year = std::to_string(owner_dialog->sel_year);
-  const int pad = int(getWidth()) - 2 - int(year.size());
-  FString text{year.c_str()};
-  text += FString{std::size_t(pad > 0 ? pad : 1), L' '};
-  text += FString{L"▼▲"};
+  // the year centred in the field, the spin markers after it; the whole
+  // field is in the focus colours while it has the focus
+  const std::string name = std::to_string(owner_dialog->sel_year);
+  // the name centred in the columns before the arrows, the arrows at the right edge
+  const int width = int(getWidth());
+  const int area = width - 2;
+  const int name_len = int(name.size());
+  const int left = std::max(0, (area - name_len) / 2);
+  const int right = std::max(0, area - name_len - left);
+  FString line{std::size_t(left), L' '};
+  line += FString{name.c_str()};
+  line += FString{std::size_t(right), L' '};
+  line += FString{L"▼▲"};
   const auto& wc_button = getColorTheme()->button;
   setColor ( has_focus ? wc_button.focus_fg : wc_button.fg
            , has_focus ? wc_button.focus_bg : wc_button.bg );
-  print() << FPoint{0, 1} << text;
+  print() << FPoint{0, 1} << line;
 }
 
 //----------------------------------------------------------------------
 void FDateDialog::MonthChooser::draw()
 {
-  // The month name on the left, the spin markers on the right like the year
-  const char* const name = month_names[std::size_t(owner_dialog->sel_month - 1)];
-  const int name_len = int(std::strlen(name));
-  const int pad = int(getWidth()) - 2 - name_len;
-  FString text{name};
-  text += FString{std::size_t(pad > 0 ? pad : 1), L' '};
-  text += FString{L"▼▲"};
-  // the same colours as a line edit: the focus colours while it has the focus
+  // the month name centred in the field, the spin markers after it; the whole
+  // field is in the focus colours while it has the focus
+  const std::string name = std::string{month_names[std::size_t(owner_dialog->sel_month - 1)]};
+  // the name centred in the columns before the arrows, the arrows at the right edge
+  const int width = int(getWidth());
+  const int area = width - 2;
+  const int name_len = int(name.size());
+  const int left = std::max(0, (area - name_len) / 2);
+  const int right = std::max(0, area - name_len - left);
+  FString line{std::size_t(left), L' '};
+  line += FString{name.c_str()};
+  line += FString{std::size_t(right), L' '};
+  line += FString{L"▼▲"};
   const auto& wc_button = getColorTheme()->button;
   setColor ( has_focus ? wc_button.focus_fg : wc_button.fg
-            , has_focus ? wc_button.focus_bg : wc_button.bg );
-  print() << FPoint{0, 1} << text;
+           , has_focus ? wc_button.focus_bg : wc_button.bg );
+  print() << FPoint{0, 1} << line;
 }
 
 //----------------------------------------------------------------------

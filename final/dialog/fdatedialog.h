@@ -120,11 +120,12 @@ class FDateDialog : public FDialog
     // Constants
     static constexpr int MIN_YEAR = 1;
     static constexpr int MAX_YEAR = 9999;
-    static constexpr int GRID_X = 2;
+    // The grid is 26 columns wide: centred in the 30 columns inside the border
+    static constexpr int GRID_X = 4;
     static constexpr int CELL_WIDTH = 4;
     static constexpr int DAYS_PER_WEEK = 7;
     static constexpr int WEEK_ROWS = 6;
-    static constexpr int DIALOG_WIDTH = 32;
+    static constexpr int DIALOG_WIDTH = 33;
     static constexpr int DIALOG_HEIGHT = 16;
     static constexpr int ROW_OFFSET = 2;  // title bar and border rows
     static constexpr int YEAR_ROW = 1;    // the year is above the month
