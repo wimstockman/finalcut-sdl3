@@ -338,58 +338,34 @@ void FDateDialog::applyLayout()
 //----------------------------------------------------------------------
 void FDateDialog::createCalendarWidgets()
 {
-  if ( prev_button )
+  if ( year_field )
     return;
 
-  prev_button = std::make_unique<FButton>("<", this);
-  next_button = std::make_unique<FButton>(">", this);
-  year_spinbox = std::make_unique<FSpinBox>(this);
+  // Calendar layout: the year above the month, both in the same column
+  year_field = std::make_unique<YearField>(this, this);
+  year_field->setGeometry (FPoint{9, YEAR_ROW}, FSize{12, 1});
 
-  // Calendar layout: month navigation and year chooser
-  prev_button->setGeometry (FPoint{GRID_X, HEADER_ROW}, FSize{5, 1});
-  next_button->setGeometry ( FPoint{DIALOG_WIDTH - 2 - 5, HEADER_ROW}
-                           , FSize{5, 1} );
-  year_spinbox->setRange (MIN_YEAR, MAX_YEAR);
-  year_spinbox->setValue (sel_year);
-  year_spinbox->setGeometry (FPoint{9, YEAR_ROW}, FSize{12, 1});
-
-  prev_button->unsetShadow();
-  next_button->unsetShadow();
-  year_spinbox->unsetShadow();
-
-  prev_button->addCallback
-  (
-    "clicked",
-    this, &FDateDialog::cb_processPrevMonth
-  );
-
-  next_button->addCallback
-  (
-    "clicked",
-    this, &FDateDialog::cb_processNextMonth
-  );
-
-  year_spinbox->addCallback
-  (
-    "changed",
-    this, &FDateDialog::cb_processYearChange
-  );
+  // Tab goes year, month, day grid, OK, Cancel
+  month_field = std::make_unique<MonthChooser>(this, this);
+  month_field->setGeometry (FPoint{9, HEADER_ROW}, FSize{12, 1});
+  day_pad = std::make_unique<DayPad>(this, this);
+  day_pad->setGeometry (FPoint{GRID_X, BUTTON_ROW - 1}, FSize{1, 1});
 
   // A widget created on a shown dialog must be drawn now
   if ( isShown() )
   {
-    prev_button->show();
-    next_button->show();
-    year_spinbox->show();
+    year_field->show();
+    month_field->show();
+    day_pad->show();
   }
 }
 
 //----------------------------------------------------------------------
 void FDateDialog::destroyCalendarWidgets()
 {
-  prev_button.reset();
-  next_button.reset();
-  year_spinbox.reset();
+  year_field.reset();
+  month_field.reset();
+  day_pad.reset();
 }
 
 //----------------------------------------------------------------------
@@ -400,7 +376,6 @@ void FDateDialog::draw()
 
   if ( layout == Layout::Calendar )
   {
-    drawHeader();
     drawWeekdays();
     drawDays();
   }
@@ -411,15 +386,63 @@ void FDateDialog::draw()
 }
 
 //----------------------------------------------------------------------
-void FDateDialog::drawHeader()
+void FDateDialog::YearField::draw()
 {
-  // Center the month name between the two navigation buttons
-  const char* const name = month_names[std::size_t(sel_month - 1)];
+  // The year on the left, the spin markers on the right like the month
+  const std::string year = std::to_string(owner_dialog->sel_year);
+  const int pad = int(getWidth()) - 2 - int(year.size());
+  FString text{year.c_str()};
+  text += FString{std::size_t(pad > 0 ? pad : 1), L' '};
+  text += FString{L"▼▲"};
+  const auto& wc_input_field = getColorTheme()->input_field;
+  setColor ( has_focus ? wc_input_field.focus_fg : wc_input_field.fg
+           , has_focus ? wc_input_field.focus_bg : wc_input_field.bg );
+  print() << FPoint{0, 1} << text;
+}
+
+//----------------------------------------------------------------------
+void FDateDialog::MonthChooser::draw()
+{
+  // The month name on the left, the spin markers on the right like the year
+  const char* const name = month_names[std::size_t(owner_dialog->sel_month - 1)];
   const int name_len = int(std::strlen(name));
-  const int free_begin = GRID_X + 5;
-  const int free_width = DIALOG_WIDTH - 2 - 5 - free_begin;
-  const int x = free_begin + (free_width - name_len) / 2;
-  print() << FPoint{x, HEADER_ROW + ROW_OFFSET} << FString{name};
+  const int pad = int(getWidth()) - 2 - name_len;
+  FString text{name};
+  text += FString{std::size_t(pad > 0 ? pad : 1), L' '};
+  text += FString{L"▼▲"};
+  // the same colours as a line edit: the focus colours while it has the focus
+  const auto& wc_input_field = getColorTheme()->input_field;
+  setColor ( has_focus ? wc_input_field.focus_fg : wc_input_field.fg
+            , has_focus ? wc_input_field.focus_bg : wc_input_field.bg );
+  print() << FPoint{0, 1} << text;
+}
+
+//----------------------------------------------------------------------
+void FDateDialog::show()
+{
+  // The keyboard starts on the year. The window takes the focus while it is
+  // shown, and FDialog::show() runs the event loop of a modal dialog, so the
+  // year gets the focus from a timer in that loop.
+  if ( layout == Layout::Calendar && year_field )
+    focus_timer = addTimer(1);
+
+  FDialog::show();
+}
+
+//----------------------------------------------------------------------
+void FDateDialog::onTimer (FTimerEvent* ev)
+{
+  if ( focus_timer && ev->getTimerId() == focus_timer )
+  {
+    delTimer(focus_timer);
+    focus_timer = 0;
+
+    if ( year_field )
+      year_field->setFocus();
+    return;
+  }
+
+  FDialog::onTimer(ev);
 }
 
 //----------------------------------------------------------------------
@@ -450,8 +473,18 @@ void FDateDialog::drawDays()
 
       char text[16]{};
       std::snprintf (text, sizeof(text), "%2d", day);
-      setReverse (day == sel_day);
       const int x = GRID_X + col * CELL_WIDTH;
+      if ( day == sel_day && grid_focused )
+      {
+        // the selected day in the focus colours, like a focused line edit
+        const auto& wc_input_field = getColorTheme()->input_field;
+        setColor (wc_input_field.focus_fg, wc_input_field.focus_bg);
+        print() << FPoint{x, FIRST_WEEK_ROW + week + ROW_OFFSET}
+                << FString{text};
+        setColor();
+        continue;
+      }
+      setReverse (day == sel_day);
       print() << FPoint{x, FIRST_WEEK_ROW + week + ROW_OFFSET}
               << FString{text};
     }
@@ -542,16 +575,18 @@ void FDateDialog::drawWheel (int wheel)
 }
 
 //----------------------------------------------------------------------
-void FDateDialog::syncYearSpinBox()
+void FDateDialog::syncYearField()
 {
-  if ( year_spinbox && year_spinbox->getValue() != sel_year )
-    year_spinbox->setValue(sel_year);
+  if ( year_field )
+    year_field->redraw();
+  if ( month_field )
+    month_field->redraw();
 }
 
 //----------------------------------------------------------------------
 void FDateDialog::selectionChanged()
 {
-  syncYearSpinBox();
+  syncYearField();
   redraw();
   emitCallback("changed");
 }
@@ -747,28 +782,16 @@ void FDateDialog::moveMonths (int n)
 
 // private callback methods of FDateDialog
 //----------------------------------------------------------------------
-void FDateDialog::cb_processYearChange()
+void FDateDialog::moveYears (int n)
 {
-  const auto value = year_spinbox->getValue();
+  const int year = std::min(std::max(sel_year + n, MIN_YEAR), MAX_YEAR);
 
-  if ( value < MIN_YEAR || value > MAX_YEAR || int(value) == sel_year )
+  if ( year == sel_year )
     return;
 
-  sel_year = int(value);
+  sel_year = year;
   sel_day = std::min(sel_day, daysInMonth(sel_year, sel_month));
   selectionChanged();
-}
-
-//----------------------------------------------------------------------
-void FDateDialog::cb_processPrevMonth()
-{
-  moveMonths(-1);
-}
-
-//----------------------------------------------------------------------
-void FDateDialog::cb_processNextMonth()
-{
-  moveMonths(1);
 }
 
 //----------------------------------------------------------------------
