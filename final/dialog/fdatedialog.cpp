@@ -431,9 +431,9 @@ void FDateDialog::YearField::draw()
   FString text{year.c_str()};
   text += FString{std::size_t(pad > 0 ? pad : 1), L' '};
   text += FString{L"▼▲"};
-  const auto& wc_input_field = getColorTheme()->input_field;
-  setColor ( has_focus ? wc_input_field.focus_fg : wc_input_field.fg
-           , has_focus ? wc_input_field.focus_bg : wc_input_field.bg );
+  const auto& wc_button = getColorTheme()->button;
+  setColor ( has_focus ? wc_button.focus_fg : wc_button.fg
+           , has_focus ? wc_button.focus_bg : wc_button.bg );
   print() << FPoint{0, 1} << text;
 }
 
@@ -448,9 +448,9 @@ void FDateDialog::MonthChooser::draw()
   text += FString{std::size_t(pad > 0 ? pad : 1), L' '};
   text += FString{L"▼▲"};
   // the same colours as a line edit: the focus colours while it has the focus
-  const auto& wc_input_field = getColorTheme()->input_field;
-  setColor ( has_focus ? wc_input_field.focus_fg : wc_input_field.fg
-            , has_focus ? wc_input_field.focus_bg : wc_input_field.bg );
+  const auto& wc_button = getColorTheme()->button;
+  setColor ( has_focus ? wc_button.focus_fg : wc_button.fg
+            , has_focus ? wc_button.focus_bg : wc_button.bg );
   print() << FPoint{0, 1} << text;
 }
 
@@ -514,17 +514,18 @@ void FDateDialog::drawDays()
       char text[16]{};
       std::snprintf (text, sizeof(text), "%2d", day);
       const int x = GRID_X + col * CELL_WIDTH;
-      if ( day == sel_day && grid_focused )
+      if ( day == sel_day )
       {
-        // the selected day in the focus colours, like a focused line edit
-        const auto& wc_input_field = getColorTheme()->input_field;
-        setColor (wc_input_field.focus_fg, wc_input_field.focus_bg);
+        // the selected day in the colours of the buttons: the focus colours
+        // while the grid has the focus, the normal colours otherwise
+        const auto& wc_button = getColorTheme()->button;
+        setColor ( grid_focused ? wc_button.focus_fg : wc_button.fg
+                 , grid_focused ? wc_button.focus_bg : wc_button.bg );
         print() << FPoint{x, FIRST_WEEK_ROW + week + ROW_OFFSET}
                 << FString{text};
         setColor();
         continue;
       }
-      setReverse (day == sel_day);
       print() << FPoint{x, FIRST_WEEK_ROW + week + ROW_OFFSET}
               << FString{text};
     }

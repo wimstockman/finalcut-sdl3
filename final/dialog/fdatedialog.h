@@ -398,8 +398,8 @@ class FDateDialog : public FDialog
     std::unique_ptr<YearField>    year_field{};   // calendar layout only
     std::unique_ptr<MonthChooser> month_field{};   // calendar layout only
     std::unique_ptr<DayPad>       day_pad{};       // calendar layout only
-    std::unique_ptr<WheelPad>     wheel_pads[3]{};  // wheel layout only: day, month, year
     bool                          grid_focused{false};  // the day grid has the focus
+    std::unique_ptr<WheelPad>     wheel_pads[3]{};  // wheel layout only: day, month, year
     FButton   ok_button{"&OK", this};
     FButton   cancel_button{"&Cancel", this};
     FColor    accent_color{getColorTheme()->dialog.emphasis_fg};
