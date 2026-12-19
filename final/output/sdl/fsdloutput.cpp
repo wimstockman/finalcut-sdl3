@@ -2494,7 +2494,11 @@ auto FSdlOutput::handleEvent (const SDL_Event& event) -> bool
 auto FSdlOutput::handleKeyDown (const SDL_Event& event) -> bool
 {
   skip_text_input = false;
-  const auto key = event.key.key;
+  auto key = event.key.key;
+  // Shift+Tab can arrive with a keysym that is not SDLK_TAB (X11 ISO_Left_Tab);
+  // the physical key is still the Tab key
+  if ( event.key.scancode == SDL_SCANCODE_TAB )
+    key = SDLK_TAB;
   const auto mod = event.key.mod;
   const bool shift = (mod & SDL_KMOD_SHIFT) != 0;
   const bool ctrl  = (mod & SDL_KMOD_CTRL) != 0;
