@@ -330,9 +330,46 @@ void FDateDialog::applyLayout()
   // The calendar widgets exist only in the calendar layout, so the
   // wheel layout has no hidden children that could still be drawn
   if ( layout == Layout::Calendar )
+  {
+    destroyWheelWidgets();
     createCalendarWidgets();
+  }
   else
+  {
     destroyCalendarWidgets();
+    createWheelWidgets();
+  }
+}
+
+//----------------------------------------------------------------------
+void FDateDialog::createWheelWidgets()
+{
+  if ( wheel_pads[0] )
+    return;
+
+  // Created in the order day, month, year: Tab goes OK, Cancel, day, month, year
+  for (int wheel = 0; wheel < 3; wheel++)
+  {
+    wheel_pads[wheel] = std::make_unique<WheelPad>(this, this, wheel);
+    wheel_pads[wheel]->setGeometry (FPoint{GRID_X + wheel, BUTTON_ROW - 1}, FSize{1, 1});
+
+    if ( isShown() )
+      wheel_pads[wheel]->show();
+  }
+}
+
+//----------------------------------------------------------------------
+void FDateDialog::destroyWheelWidgets()
+{
+  for (auto& pad : wheel_pads)
+    pad.reset();
+}
+
+//----------------------------------------------------------------------
+void FDateDialog::focusWheel (int wheel)
+{
+  if ( wheel >= 0 && wheel < 3 && wheel_pads[wheel] )
+    wheel_pads[wheel]->setFocus();
 }
 
 //----------------------------------------------------------------------
@@ -423,7 +460,8 @@ void FDateDialog::show()
   // The keyboard starts on the year. The window takes the focus while it is
   // shown, and FDialog::show() runs the event loop of a modal dialog, so the
   // year gets the focus from a timer in that loop.
-  if ( layout == Layout::Calendar && year_field )
+  if ( (layout == Layout::Calendar && year_field)
+    || (layout == Layout::Wheels && wheel_pads[0]) )
     focus_timer = addTimer(1);
 
   FDialog::show();
@@ -437,8 +475,10 @@ void FDateDialog::onTimer (FTimerEvent* ev)
     delTimer(focus_timer);
     focus_timer = 0;
 
-    if ( year_field )
+    if ( layout == Layout::Calendar && year_field )
       year_field->setFocus();
+    else if ( layout == Layout::Wheels && wheel_pads[0] )
+      wheel_pads[0]->setFocus();  // the day
     return;
   }
 

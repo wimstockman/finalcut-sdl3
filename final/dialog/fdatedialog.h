@@ -149,6 +149,9 @@ class FDateDialog : public FDialog
     void applyLayout();
     void createCalendarWidgets();
     void destroyCalendarWidgets();
+    void createWheelWidgets();
+    void destroyWheelWidgets();
+    void focusWheel (int);
     void draw() override;
     void drawWeekdays();
     void drawDays();
@@ -297,6 +300,54 @@ class FDateDialog : public FDialog
         bool         has_focus{false};
     };
 
+    // A wheel (day, month or year): Up and Down change its value, Left and
+    // Right go to the neighbour wheel. Tab goes OK, Cancel, day, month, year.
+    class WheelPad final : public FWidget
+    {
+      public:
+        WheelPad (FDateDialog* owner, FWidget* parent, int wheel)
+          : FWidget{parent}, owner_dialog{owner}, index{wheel}
+        {
+          setFocusable();
+        }
+
+      protected:
+        void onFocusIn (FFocusEvent* in_ev) override
+        {
+          owner_dialog->active_wheel = index;
+          owner_dialog->redraw();
+          FWidget::onFocusIn(in_ev);
+        }
+
+        void onFocusOut (FFocusEvent* out_ev) override
+        {
+          owner_dialog->redraw();
+          FWidget::onFocusOut(out_ev);
+        }
+
+        void onKeyPress (FKeyEvent* ev) override
+        {
+          const auto key = ev->key();
+
+          if ( key == FKey::Up )
+            owner_dialog->adjustWheel(1);
+          else if ( key == FKey::Down )
+            owner_dialog->adjustWheel(-1);
+          else if ( key == FKey::Left )
+            owner_dialog->focusWheel(index - 1);
+          else if ( key == FKey::Right )
+            owner_dialog->focusWheel(index + 1);
+          else
+            return;  // Tab and the rest move the focus
+
+          ev->accept();
+        }
+
+      private:
+        FDateDialog* owner_dialog;
+        int          index;
+    };
+
     // The day grid: the arrow keys move the selected day
     class DayPad final : public FWidget
     {
@@ -347,6 +398,7 @@ class FDateDialog : public FDialog
     std::unique_ptr<YearField>    year_field{};   // calendar layout only
     std::unique_ptr<MonthChooser> month_field{};   // calendar layout only
     std::unique_ptr<DayPad>       day_pad{};       // calendar layout only
+    std::unique_ptr<WheelPad>     wheel_pads[3]{};  // wheel layout only: day, month, year
     bool                          grid_focused{false};  // the day grid has the focus
     FButton   ok_button{"&OK", this};
     FButton   cancel_button{"&Cancel", this};
