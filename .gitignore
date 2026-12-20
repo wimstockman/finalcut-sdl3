@@ -142,3 +142,7 @@ test/.deps/
 test/.libs/
 test/Makefile.in
 typescript
+
+# build leftovers of the SDL output
+final/output/sdl/.deps/
+final/output/sdl/.dirstamp

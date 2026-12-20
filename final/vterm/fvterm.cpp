@@ -41,6 +41,10 @@
 #include "final/vterm/fvterm.h"
 #include "final/vterm/fvtermpainter.h"
 
+#if defined(F_HAVE_SDL3)
+  #include "final/output/sdl/fsdloutput.h"
+#endif
+
 namespace finalcut
 {
 
@@ -71,6 +75,14 @@ int                  FVTerm::tabstop{8};
 //----------------------------------------------------------------------
 FVTerm::FVTerm()
 {
+#if defined(F_HAVE_SDL3)
+  if ( ! isInitialized() && FSdlOutput::isEnabled() )
+  {
+    init<FSdlOutput>();  // Graphical SDL3 window instead of a terminal
+    return;
+  }
+#endif
+
   init<FTermOutput>();
 }
 

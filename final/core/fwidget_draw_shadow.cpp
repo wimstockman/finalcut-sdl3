@@ -55,6 +55,15 @@ void drawBottomShadow (TransparentShadowData&);
 //----------------------------------------------------------------------
 void drawShadow (FWidget* w)
 {
+  if ( ! FVTerm::getFOutput()->hasWidgetShadows() )
+  {
+    // The output backend does not want shadows (e.g. an SDL theme)
+    if ( ! w->flags.shadow.trans_shadow && w->flags.shadow.shadow )
+      clearBlockShadow(w);
+
+    return;
+  }
+
   if ( FVTerm::getFOutput()->isMonochrome() && ! w->flags.shadow.trans_shadow )
     return;
 

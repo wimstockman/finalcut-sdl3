@@ -264,7 +264,7 @@ auto FWidget::acceptPadding() -> bool
 void FWidget::setForegroundColor (FColor color)
 {
   // valid colors -1..255
-  if ( color == FColor::Default || (color >> 8) == FColor::Black )
+  if ( color == FColor::Default || (color >> 10) == FColor::Black )
     foreground_color = color;
 }
 
@@ -272,7 +272,7 @@ void FWidget::setForegroundColor (FColor color)
 void FWidget::setBackgroundColor (FColor color)
 {
   // valid colors -1..255
-  if ( color == FColor::Default || (color >> 8) == FColor::Black )
+  if ( color == FColor::Default || (color >> 10) == FColor::Black )
     background_color = color;
 }
 

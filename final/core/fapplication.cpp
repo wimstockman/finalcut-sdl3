@@ -20,6 +20,7 @@
 * <http://www.gnu.org/licenses/>.                                      *
 ***********************************************************************/
 
+#include <cstdlib>
 #include <chrono>
 #include <fstream>
 #include <iostream>
@@ -43,6 +44,10 @@
 #include "final/util/flog.h"
 #include "final/widget/fstatusbar.h"
 #include "final/widget/fwindow.h"
+
+#if defined(F_HAVE_SDL3)
+  #include "final/output/sdl/fsdloutput.h"
+#endif
 
 namespace finalcut
 {
@@ -689,6 +694,12 @@ inline auto FApplication::getLongOptions() -> const std::vector<CmdOption>&
     {"vgafont",                  no_argument,       nullptr,  'v' },
     {"newfont",                  no_argument,       nullptr,  'n' },
     {"dark-theme",               no_argument,       nullptr,  't' },
+  #if defined(F_HAVE_SDL3)
+    {"sdl",                      no_argument,       nullptr,  'S' },
+    {"sdl-theme",                required_argument, nullptr,  'T' },
+    {"sdl-font",                 required_argument, nullptr,  'F' },
+    {"sdl-font-size",            required_argument, nullptr,  'Z' },
+  #endif
 
   #if defined(__FreeBSD__) || defined(__DragonFly__)
     {"no-esc-for-alt-meta",      no_argument,       nullptr,  'E' },
@@ -733,6 +744,29 @@ inline void FApplication::setCmdOptionsMap (CmdMap& cmd_map)
   cmd_map['n'] = [opt] (const auto&) { opt().bits.newfont = true; };
   // --dark-theme
   cmd_map['t'] = [opt] (const auto&) { opt().bits.dark_theme = true; };
+#if defined(F_HAVE_SDL3)
+  // --sdl
+  cmd_map['S'] = [] (const auto&) { FSdlOutput::enable(); };
+  // --sdl-theme=<name or file>
+  cmd_map['T'] = [] (const auto& arg)
+  {
+    FSdlOutput::setTheme(arg ? std::string(arg) : std::string{});
+    FSdlOutput::enable();
+  };
+  // The font options set the same environment variables that the SDL
+  // backend reads (FINALCUT_SDL_FONT, ...), so they work like the variables
+  // --sdl-font=<file>, --sdl-font-size=<points>
+  cmd_map['F'] = [] (const auto& arg)
+  {
+    if ( arg )
+      setenv("FINALCUT_SDL_FONT", arg, 1);
+  };
+  cmd_map['Z'] = [] (const auto& arg)
+  {
+    if ( arg )
+      setenv("FINALCUT_SDL_FONT_SIZE", arg, 1);
+  };
+#endif
 #if defined(__FreeBSD__) || defined(__DragonFly__)
   // --no-esc-for-alt-meta
   cmd_map['E'] = [opt] (const auto&) { opt().bits.meta_sends_escape = false; };
@@ -832,6 +866,16 @@ void FApplication::showParameterUsage()
     << "    Enables graphical font\n"
     << "  --dark-theme              "
     << "    Enables dark theme\n"
+#if defined(F_HAVE_SDL3)
+    << "  --sdl                     "
+    << "    Open a graphical SDL3 window instead of using the terminal\n"
+    << "  --sdl-theme=<name>        "
+    << "    SDL3 window with a theme (motif, gtk, win95, finalcut)\n"
+    << "  --sdl-font=<file>         "
+    << "    Monospace font file of the SDL3 window\n"
+    << "  --sdl-font-size=<points>  "
+    << "    Font size of the SDL3 window\n"
+#endif
 
 #if defined(__FreeBSD__) || defined(__DragonFly__)
     << "\n"
@@ -888,6 +932,10 @@ inline auto FApplication::isKeyPressed (uInt64 ms) const -> bool
   static auto& mouse = FMouseControl::getInstance();
   static auto& keyboard = FKeyboard::getInstance();
   const auto blocking_time = (ms != 0U) ? ms : keyboard.getReadBlockingTime();
+  const auto& output = FVTerm::getFOutput();
+
+  if ( output && output->hasOwnEventSource() )
+    return output->processEvents(ms);  // e.g. SDL window events
 
   if ( mouse.isGpmMouseEnabled() )
     return mouse.getGpmKeyPressed(keyboard.hasUnprocessedInput());
@@ -1058,6 +1106,14 @@ void FApplication::queuingKeyboardInput() const
   static auto& keyboard = FKeyboard::getInstance();
   keyboard.escapeKeyHandling();  // special case: Esc key
   keyboard.clearKeyBufferOnTimeout();
+  const auto& output = FVTerm::getFOutput();
+
+  if ( output && output->hasOwnEventSource() )
+  {
+    // The output backend feeds the keyboard queue directly
+    output->processEvents(0);
+    return;
+  }
 
   if ( isKeyPressed() )
     keyboard.fetchKeyCode();
