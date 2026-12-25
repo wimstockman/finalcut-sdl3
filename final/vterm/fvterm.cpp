@@ -515,6 +515,9 @@ auto FVTerm::updateVTermCursor (const FTermRegion* region) const noexcept -> boo
     }
   }
 
+  if ( vterm->input_cursor_visible )
+    setDirty(vterm.get());
+
   vterm->input_cursor_visible = false;
   return false;
 }
@@ -533,8 +536,16 @@ void FVTerm::setRegionCursor ( const FPoint& pos
   if ( ! region )
     return;
 
+  const auto old_cursor = region->input_cursor;
+  const bool old_visible = region->input_cursor_visible;
   region->setInputCursorPos (pos.getX() - 1, pos.getY() - 1);
   region->input_cursor_visible = visible;
+
+  // Also a cursor movement without any text change needs an update
+  if ( old_visible != visible
+    || old_cursor.x != region->input_cursor.x
+    || old_cursor.y != region->input_cursor.y )
+    setDirty(region);
 }
 
 //----------------------------------------------------------------------

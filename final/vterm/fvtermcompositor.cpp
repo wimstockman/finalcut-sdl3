@@ -754,7 +754,10 @@ void FVTermCompositor::addLayer (FTermRegion* region) const noexcept
   buildLineChangeBatch(region, geometry, owner.line_changes_batch);
 
   if ( owner.line_changes_batch.empty() )
+  {
+    owner.updateVTermCursor (region);  // Only the cursor has moved
     return;
+  }
 
   // Apply the batches to vterm data
   applyLineBatch(region, geometry, owner.line_changes_batch);
