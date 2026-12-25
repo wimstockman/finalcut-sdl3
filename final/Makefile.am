@@ -127,6 +127,7 @@ libfinal_la_SOURCES = \
 	widget/fspinbox.cpp \
 	widget/fstatusbar.cpp \
 	widget/fswitch.cpp \
+	widget/ftextedit.cpp \
 	widget/ftextview.cpp \
 	widget/ftogglebutton.cpp \
 	widget/ftooltip.cpp \
@@ -281,6 +282,7 @@ finalcutwidgetinclude_HEADERS = \
 	widget/fspinbox.h \
 	widget/fstatusbar.h \
 	widget/fswitch.h \
+	widget/ftextedit.h \
 	widget/ftextview.h \
 	widget/ftogglebutton.h \
 	widget/ftooltip.h \

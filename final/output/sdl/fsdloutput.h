@@ -351,6 +351,7 @@ class FSdlOutput final : public FOutput
     int                               mouse_line{-1};
     int                               mouse_buttons{0};
     const FWidget*                    keyboard_widget{nullptr};  // Only compared
+    FPoint                            keyboard_press{};
     bool                              keyboard_tap{false};
     FPoint                            cursor_pos{-1, -1};
     CursorMode                        cursor_mode{CursorMode::Insert};

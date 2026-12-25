@@ -111,6 +111,7 @@
 #include <final/widget/fspinbox.h>
 #include <final/widget/fstatusbar.h>
 #include <final/widget/fswitch.h>
+#include <final/widget/ftextedit.h>
 #include <final/widget/ftextview.h>
 #include <final/widget/ftogglebutton.h>
 #include <final/widget/ftooltip.h>

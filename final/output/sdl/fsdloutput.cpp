@@ -48,6 +48,7 @@
 #include "final/output/tty/ftermdata.h"
 #include "final/vterm/fvterm.h"
 #include "final/widget/flineedit.h"
+#include "final/widget/ftextedit.h"
 
 // Touch devices: open the on-screen keyboard only for input fields
 #if defined(__ANDROID__) && ! defined(F_SDL_SCREEN_KEYBOARD)
@@ -650,9 +651,12 @@ void FSdlOutput::updateScreenKeyboard()
     return;
 
   auto focus = FWidget::getFocusWidget();
-  auto line_edit = dynamic_cast<FLineEdit*>(focus);
+  const auto line_edit = dynamic_cast<const FLineEdit*>(focus);
+  const auto text_edit = dynamic_cast<const FTextEdit*>(focus);
+  const bool editable = ( line_edit && ! line_edit->isReadOnly() )
+                     || ( text_edit && ! text_edit->isReadOnly() );
 
-  if ( ! line_edit || line_edit->isReadOnly() || ! line_edit->isShown() )
+  if ( ! editable || ! focus->isShown() )
   {
     if ( keyboard_widget )
       SDL_StopTextInput (window);
@@ -663,7 +667,7 @@ void FSdlOutput::updateScreenKeyboard()
   }
 
   const bool tapped = keyboard_tap
-                   && line_edit->getTermGeometry()
+                   && focus->getTermGeometry()
                         .contains(FPoint{mouse_column, mouse_line});
 
   if ( (focus != keyboard_widget || tapped) && ! SDL_TextInputActive(window) )
@@ -2764,7 +2768,12 @@ auto FSdlOutput::handleMouseButton (const SDL_Event& event) -> bool
   mouse_column = column;
   mouse_line = line;
   injectSgrMouse (code, column, line, pressed);
-  keyboard_tap = ! pressed;
+
+  if ( pressed )
+    keyboard_press = FPoint{column, line};
+
+  // A swipe is no tap
+  keyboard_tap = ! pressed && keyboard_press == FPoint{column, line};
   return true;
 }
 
