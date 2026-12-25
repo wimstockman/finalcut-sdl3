@@ -155,7 +155,7 @@ class FKeyboard final
   private:
     // Constants
     static constexpr FKey NOT_SET = static_cast<FKey>(-2);
-    static constexpr std::size_t MAX_QUEUE_SIZE = 32;
+    static constexpr std::size_t MAX_QUEUE_SIZE = 1024;
 
     // Using-declaration
     using FKeyMapPtr = std::shared_ptr<FKeyMap::KeyCapMapType>;

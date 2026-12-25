@@ -47,6 +47,12 @@
 #include "final/output/sdl/fsdltheme.h"
 #include "final/output/tty/ftermdata.h"
 #include "final/vterm/fvterm.h"
+#include "final/widget/flineedit.h"
+
+// Touch devices: open the on-screen keyboard only for input fields
+#if defined(__ANDROID__) && ! defined(F_SDL_SCREEN_KEYBOARD)
+  #define F_SDL_SCREEN_KEYBOARD 1
+#endif
 
 namespace finalcut
 {
@@ -621,6 +627,10 @@ auto FSdlOutput::processEvents (uInt64 wait_us) -> bool
   SDL_Event event{};
   const auto timeout_ms = Sint32(wait_us / 1000);
 
+#if defined(F_SDL_SCREEN_KEYBOARD)
+  updateScreenKeyboard();
+#endif
+
   if ( timeout_ms > 0 && SDL_WaitEventTimeout(&event, timeout_ms) )
     queued = handleEvent(event) || queued;
 
@@ -628,6 +638,49 @@ auto FSdlOutput::processEvents (uInt64 wait_us) -> bool
     queued = handleEvent(event) || queued;
 
   return queued;
+}
+
+//----------------------------------------------------------------------
+void FSdlOutput::updateScreenKeyboard()
+{
+  // Shows the on-screen keyboard while an input field has the focus. After
+  // the user has closed it, a tap on the field opens it again.
+
+  if ( ! window )
+    return;
+
+  auto focus = FWidget::getFocusWidget();
+  auto line_edit = dynamic_cast<FLineEdit*>(focus);
+
+  if ( ! line_edit || line_edit->isReadOnly() || ! line_edit->isShown() )
+  {
+    if ( keyboard_widget )
+      SDL_StopTextInput (window);
+
+    keyboard_widget = nullptr;
+    keyboard_tap = false;
+    return;
+  }
+
+  const bool tapped = keyboard_tap
+                   && line_edit->getTermGeometry()
+                        .contains(FPoint{mouse_column, mouse_line});
+
+  if ( (focus != keyboard_widget || tapped) && ! SDL_TextInputActive(window) )
+  {
+    // No suggestions: the keyboard would replace whole words, but it does
+    // not know the cursor position and the text of the input field.
+    // (TEXT | VISIBLE_PASSWORD | CAP_SENTENCES | NO_SUGGESTIONS)
+    constexpr Sint64 android_input_type = 0x1 | 0x90 | 0x4000 | 0x80000;
+    const auto props = SDL_CreateProperties();
+    SDL_SetNumberProperty ( props, SDL_PROP_TEXTINPUT_ANDROID_INPUTTYPE_NUMBER
+                          , android_input_type );
+    SDL_StartTextInputWithProperties (window, props);
+    SDL_DestroyProperties (props);
+  }
+
+  keyboard_widget = focus;
+  keyboard_tap = false;
 }
 
 //----------------------------------------------------------------------
@@ -884,8 +937,8 @@ void FSdlOutput::createWindow()
   SDL_SetWindowMinimumSize ( window
                            , int(float(10 * cell_width) / pixel_density)
                            , int(float(5 * cell_height) / pixel_density) );
-#if !defined(__ANDROID__)
-  SDL_StartTextInput (window);  // Would open the on-screen keyboard on Android
+#if !defined(F_SDL_SCREEN_KEYBOARD)
+  SDL_StartTextInput (window);  // See also updateScreenKeyboard()
 #endif
 }
 
@@ -2599,6 +2652,7 @@ auto FSdlOutput::handleKeyDown (const SDL_Event& event) -> bool
       break;
 
     case SDLK_ESCAPE:
+    case SDLK_AC_BACK:  // The back button of Android
       fkey = FKey::Escape;
       break;
 
@@ -2644,6 +2698,12 @@ auto FSdlOutput::handleKeyDown (const SDL_Event& event) -> bool
 //----------------------------------------------------------------------
 auto FSdlOutput::handleTextInput (const SDL_Event& event) -> bool
 {
+#if defined(F_SDL_SCREEN_KEYBOARD)
+  // An on-screen keyboard sends no text event for Backspace and Return, and
+  // no key event for characters like "é": the next text is always new
+  skip_text_input = false;
+#endif
+
   if ( skip_text_input )  // Already handled as a key press
   {
     skip_text_input = false;
@@ -2704,6 +2764,7 @@ auto FSdlOutput::handleMouseButton (const SDL_Event& event) -> bool
   mouse_column = column;
   mouse_line = line;
   injectSgrMouse (code, column, line, pressed);
+  keyboard_tap = ! pressed;
   return true;
 }
 

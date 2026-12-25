@@ -78,6 +78,8 @@ struct TTF_Font;
 namespace finalcut
 {
 
+class FWidget;
+
 // class forward declaration
 class FSdlCanvas;
 class FStartOptions;
@@ -297,6 +299,7 @@ class FSdlOutput final : public FOutput
     auto appMenuWidth() const -> int;
     void closeAppMenu();
     void updateAppMenuFont();
+    void updateScreenKeyboard();
     void applyFont();
 
     // Data members
@@ -347,6 +350,8 @@ class FSdlOutput final : public FOutput
     int                               mouse_column{-1};
     int                               mouse_line{-1};
     int                               mouse_buttons{0};
+    const FWidget*                    keyboard_widget{nullptr};  // Only compared
+    bool                              keyboard_tap{false};
     FPoint                            cursor_pos{-1, -1};
     CursorMode                        cursor_mode{CursorMode::Insert};
     bool                              cursor_hidden{true};
