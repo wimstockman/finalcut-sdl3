@@ -831,9 +831,12 @@ void FSdlOutput::initSDL()
 //----------------------------------------------------------------------
 void FSdlOutput::createWindow()
 {
-  const auto flags = SDL_WINDOW_RESIZABLE
-                   | SDL_WINDOW_HIGH_PIXEL_DENSITY
-                   | SDL_WINDOW_HIDDEN;
+  auto flags = SDL_WINDOW_RESIZABLE | SDL_WINDOW_HIGH_PIXEL_DENSITY;
+#if !defined(__ANDROID__)
+  // On Android SDL discards everything that is drawn while the window is
+  // hidden (also into textures), so the first screen would stay black
+  flags |= SDL_WINDOW_HIDDEN;
+#endif
   const auto title = getProgramName();
   window = SDL_CreateWindow (title.c_str(), 640, 480, flags);
 
@@ -864,13 +867,26 @@ void FSdlOutput::createWindow()
   }
 
   SDL_SetRenderDrawBlendMode (renderer, SDL_BLENDMODE_BLEND);
+#if defined(__ANDROID__)
+  // The window always fills the screen: fit the text grid to it
+  int screen_width{0};
+  int screen_height{0};
+  SDL_GetWindowSizeInPixels (window, &screen_width, &screen_height);
+  columns = std::max(10, screen_width / cell_width);
+  lines = std::max(5, screen_height / cell_height);
+  new_columns = columns;
+  new_lines = lines;
+#else
   const auto w = float(columns * cell_width) / pixel_density;
   const auto h = float(lines * cell_height) / pixel_density;
   SDL_SetWindowSize (window, int(std::lround(w)), int(std::lround(h)));
+#endif
   SDL_SetWindowMinimumSize ( window
                            , int(float(10 * cell_width) / pixel_density)
                            , int(float(5 * cell_height) / pixel_density) );
-  SDL_StartTextInput (window);
+#if !defined(__ANDROID__)
+  SDL_StartTextInput (window);  // Would open the on-screen keyboard on Android
+#endif
 }
 
 //----------------------------------------------------------------------
