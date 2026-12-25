@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- For every update: raise versionCode by 1. versionName is only text. -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="@ID@" android:versionCode="1" android:versionName="1.0">
+  <uses-sdk android:minSdkVersion="26" android:targetSdkVersion="@TARGET_SDK@"/>
+@PERMISSIONS@
+  <uses-feature android:glEsVersion="0x00020000"/>
+  <uses-feature android:name="android.hardware.touchscreen" android:required="false"/>
+  <application android:label="@NAME@" android:icon="@mipmap/ic_launcher"
+      android:allowBackup="false" android:extractNativeLibs="true" android:hardwareAccelerated="true"
+      android:theme="@android:style/Theme.DeviceDefault.NoActionBar">
+    <activity android:name="org.thinkerwim.finalcut.FinalCutActivity" android:label="@NAME@"
+        android:windowSoftInputMode="adjustNothing" android:alwaysRetainTaskState="true"
+        android:launchMode="singleInstance" android:exported="true"
+        android:configChanges="layoutDirection|locale|orientation|uiMode|screenLayout|screenSize|smallestScreenSize|keyboard|keyboardHidden|navigation|fontScale">
+      <intent-filter>
+        <action android:name="android.intent.action.MAIN"/>
+        <category android:name="android.intent.category.LAUNCHER"/>
+      </intent-filter>
+    </activity>
+  </application>
+</manifest>
